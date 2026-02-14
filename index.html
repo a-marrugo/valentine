@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💌 Para Ti...</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Quicksand:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a0a0a 0%, #2d0a0a 30%, #1a0a1a 60%, #0a0a1a 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            position: relative;
+            flex-direction: column;
+        }
+
+        /* ============ PARTICULAS FLOTANTES ============ */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .heart-particle {
+            position: absolute;
+            bottom: -20px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+            font-size: 20px;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(360deg) scale(1); opacity: 0; }
+        }
+
+        /* ============ PANTALLA DE INICIO ============ */
+        .start-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1a0a0a 0%, #2d0a0a 50%, #1a0a1a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 1.2s ease, transform 1.2s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .start-screen.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        /* ---- Intro con imagen ---- */
+        .intro-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            max-width: 400px;
+            padding: 20px;
+            z-index: 5;
+        }
+
+        .intro-image-wrapper {
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(231, 76, 111, 0.4);
+            box-shadow: 0 0 40px rgba(231, 76, 111, 0.2),
+                        0 0 80px rgba(180, 50, 80, 0.1),
+                        0 8px 32px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: scale(0.8) rotateZ(-3deg);
+            animation: introImageAppear 1.5s ease forwards 0.3s;
+        }
+
+        .intro-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes introImageAppear {
+            0% { opacity: 0; transform: scale(0.8) rotateZ(-3deg); }
+            60% { opacity: 1; transform: scale(1.05) rotateZ(1deg); }
+            100% { opacity: 1; transform: scale(1) rotateZ(0deg); }
+        }
+
+        .start-icon {
+            font-size: 70px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .start-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 26px;
+            color: #e8a0a0;
+            animation: fadeInOut 2s ease-in-out infinite;
+            text-align: center;
+        }
+
+        .start-subtext {
+            font-size: 13px;
+            color: #a07070;
+            letter-spacing: 2px;
+        }
+
+        /* ============ NOTAS / PAPELITOS CON LETRAS ============ */
+        .song-notes-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .song-note {
+            position: absolute;
+            background: linear-gradient(145deg, #fff9e6, #fff3d0);
+            padding: 12px 16px;
+            border-radius: 3px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 13px;
+            color: #5a3a3a;
+            max-width: 180px;
+            line-height: 1.5;
+            box-shadow: 2px 3px 12px rgba(0, 0, 0, 0.3),
+                        inset 0 0 20px rgba(200, 170, 100, 0.08);
+            transform: rotate(var(--rotation, -3deg));
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .song-note::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 8px;
+            background: rgba(200, 100, 100, 0.35);
+            border-radius: 1px;
+        }
+
+        .song-note::after {
+            content: '♪';
+            position: absolute;
+            bottom: 4px;
+            right: 8px;
+            font-size: 10px;
+            color: rgba(180, 100, 100, 0.3);
+            font-family: sans-serif;
+        }
+
+        .song-note.dark {
+            background: linear-gradient(145deg, rgba(60, 30, 40, 0.9), rgba(50, 25, 35, 0.95));
+            color: #e0b8b8;
+            box-shadow: 2px 3px 15px rgba(0, 0, 0, 0.5),
+                        inset 0 0 20px rgba(255, 200, 200, 0.03);
+            border: 1px solid rgba(255, 200, 200, 0.08);
+        }
+
+        .song-note.dark::before {
+            background: rgba(231, 76, 111, 0.3);
+        }
+
+        .song-note.dark::after {
+            color: rgba(231, 150, 150, 0.25);
+        }
+
+        /* Posiciones de las notas — pantalla de inicio */
+        .note-start-1 { top: 4%; left: 5%; --rotation: -5deg; }
+        .note-start-2 { top: 4%; right: 5%; --rotation: 4deg; }
+        .note-start-3 { bottom: 18%; left: 3%; --rotation: 3deg; }
+        .note-start-4 { bottom: 4%; right: 5%; --rotation: -4deg; }
+        .note-start-5 { bottom: 4%; left: 5%; --rotation: -7deg; }
+
+        /* Posiciones de las notas — página principal (fixed) */
+        .note-main-1 { top: 3%; left: 2%; --rotation: -4deg; }
+        .note-main-2 { top: 3%; right: 2%; --rotation: 5deg; }
+        .note-main-3 { bottom: 20%; left: 1%; --rotation: 6deg; }
+        .note-main-4 { bottom: 3%; right: 2%; --rotation: -3deg; }
+        .note-main-5 { bottom: 3%; left: 2%; --rotation: -6deg; }
+
+        @media (max-width: 420px) {
+            .song-note {
+                font-size: 10px;
+                max-width: 110px;
+                padding: 6px 10px;
+            }
+            /* En mobile mover todo a las esquinas para no tapar */
+            .note-start-1 { top: 2%; left: 2%; }
+            .note-start-2 { top: 2%; right: 2%; }
+            .note-start-3 { bottom: 14%; left: 1%; }
+            .note-start-4 { bottom: 2%; right: 2%; }
+            .note-start-5 { display: none; }
+
+            .note-main-1 { top: 1%; left: 1%; }
+            .note-main-2 { top: 1%; right: 1%; }
+            .note-main-3 { bottom: 16%; left: 1%; }
+            .note-main-4 { bottom: 1%; right: 1%; }
+            .note-main-5 { display: none; }
+        }
+
+        /* ============ ENREDADERAS ============ */
+        .vines-container {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* Enredadera izquierda */
+        .vine {
+            position: absolute;
+            width: 120px;
+            opacity: 0;
+            animation: vineGrow 2s ease-out forwards;
+        }
+
+        .vine-left {
+            left: -10px;
+            top: 0;
+            height: 100%;
+        }
+
+        .vine-right {
+            right: -10px;
+            top: 0;
+            height: 100%;
+        }
+
+        .vine svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .vine-path {
+            stroke: #3a6b35;
+            stroke-width: 2.5;
+            fill: none;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawVine 3s ease-out forwards;
+            filter: drop-shadow(0 0 3px rgba(58, 107, 53, 0.3));
+        }
+
+        .vine-path-thin {
+            stroke: #4a8b45;
+            stroke-width: 1.5;
+            fill: none;
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawVine 3s ease-out 0.5s forwards;
+        }
+
+        @keyframes drawVine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes vineGrow {
+            0% { opacity: 0; }
+            30% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        /* Hojas en las enredaderas */
+        .vine-leaf {
+            position: absolute;
+            font-size: 18px;
+            opacity: 0;
+            animation: leafAppear 0.6s ease-out forwards;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        @keyframes leafAppear {
+            0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+            60% { opacity: 1; transform: scale(1.2) rotate(5deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* Flores en las enredaderas */
+        .vine-flower {
+            position: absolute;
+            font-size: 16px;
+            opacity: 0;
+            animation: flowerBloom 0.8s ease-out forwards;
+        }
+
+        @keyframes flowerBloom {
+            0% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.3) rotate(10deg); }
+            100% { opacity: 0.9; transform: scale(1) rotate(0deg); }
+        }
+
+        /* Frases en las enredaderas */
+        .vine-phrase {
+            position: absolute;
+            font-family: 'Dancing Script', cursive;
+            font-size: 13px;
+            color: rgba(220, 180, 180, 0.7);
+            white-space: nowrap;
+            opacity: 0;
+            animation: phraseAppear 1s ease-out forwards;
+            text-shadow: 0 0 10px rgba(180, 50, 50, 0.3);
+            letter-spacing: 0.5px;
+            pointer-events: none;
+        }
+
+        .vine-phrase.left {
+            left: 20px;
+            transform: rotate(-90deg);
+            transform-origin: left center;
+        }
+
+        .vine-phrase.right {
+            right: 20px;
+            transform: rotate(90deg);
+            transform-origin: right center;
+        }
+
+        @keyframes phraseAppear {
+            0% { opacity: 0; }
+            100% { opacity: 0.7; }
+        }
+
+        /* Enredaderas esquina superior */
+        .vine-corner {
+            position: absolute;
+            opacity: 0;
+            animation: vineGrow 2s ease-out 0.3s forwards;
+        }
+
+        .vine-corner-tl {
+            top: 0; left: 0;
+        }
+
+        .vine-corner-tr {
+            top: 0; right: 0;
+        }
+
+        .vine-corner-bl {
+            bottom: 0; left: 0;
+        }
+
+        .vine-corner-br {
+            bottom: 0; right: 0;
+        }
+
+        .vine-corner svg {
+            width: 140px;
+            height: 140px;
+        }
+
+        /* Pulso sutil en las flores */
+        .flower-pulse {
+            animation: flowerBloom 0.8s ease-out forwards, subtlePulse 3s ease-in-out infinite 1s;
+        }
+
+        @keyframes subtlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* ============ CONTENEDOR PRINCIPAL ============ */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            padding: 40px 20px;
+            opacity: 0;
+            transition: opacity 1s ease 0.5s;
+            width: 100%;
+            max-width: 500px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0 auto;
+        }
+
+        .container.visible {
+            opacity: 1;
+        }
+
+        /* ============ SOBRE CERRADO ============ */
+        .envelope-closed {
+            width: 280px;
+            height: 200px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.4s ease, opacity 0.6s ease;
+        }
+
+        .envelope-closed:hover {
+            transform: translateY(-8px) scale(1.03);
+        }
+
+        .envelope-closed.opened {
+            opacity: 0;
+            transform: scale(0.8) translateY(-20px);
+            pointer-events: none;
+            height: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .envelope-back {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #c9302c, #a02020);
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(180, 30, 30, 0.35), 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(145deg, #d44040, #b83030);
+            clip-path: polygon(0 0, 50% 70%, 100% 0);
+            z-index: 2;
+            transition: clip-path 0.6s ease, opacity 0.4s ease;
+        }
+
+        .envelope-closed.opening .envelope-flap {
+            clip-path: polygon(0 0, 50% -60%, 100% 0);
+            opacity: 0.5;
+        }
+
+        .envelope-heart-icon {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 45px;
+            z-index: 3;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .envelope-tap-label {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Dancing Script', cursive;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            z-index: 3;
+            white-space: nowrap;
+        }
+
+        /* ============ CARTA DESPLEGADA ============ */
+        .letter-card {
+            width: 100%;
+            max-width: 360px;
+            background: linear-gradient(to bottom, #fffaf3, #fff3e0);
+            border-radius: 16px;
+            padding: 35px 28px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(200, 150, 100, 0.15);
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px) scale(0.9);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .letter-card.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        .letter-card::before {
+            content: '';
+            position: absolute;
+            top: 12px; left: 12px; right: 12px; bottom: 12px;
+            border: 1.5px solid rgba(200, 150, 100, 0.18);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .letter-card::after {
+            content: '💌';
+            position: absolute;
+            top: -18px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+        }
+
+        .letter-card h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: #8b3a3a;
+            margin-bottom: 18px;
+            margin-top: 5px;
+        }
+
+        .letter-card p {
+            font-size: 14px;
+            color: #6b4a4a;
+            line-height: 1.9;
+            margin-bottom: 12px;
+        }
+
+        .letter-card .question {
+            font-family: 'Dancing Script', cursive;
+            font-size: 22px;
+            font-weight: 700;
+            color: #b04040;
+            margin-top: 8px;
+            margin-bottom: 5px;
+        }
+
+        .letter-card .date-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #d44040, #a03030);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-top: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .letter-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 15px;
+            font-size: 10px;
+            color: #d4a0a0;
+            letter-spacing: 3px;
+        }
+
+        /* ============ MUÑEQUITO (personaje) ============ */
+        .character-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .character-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .character {
+            font-size: 80px;
+            transition: all 0.3s ease;
+            animation: gentleBounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+
+        .character.worried {
+            animation: worry 0.4s ease-in-out infinite;
+        }
+
+        .character.happy {
+            animation: celebrate 0.6s ease-in-out infinite;
+        }
+
+        .character-speech {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 12px 22px;
+            border-radius: 20px;
+            color: #e8c0c0;
+            font-size: 14px;
+            text-align: center;
+            max-width: 300px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .character-speech::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes worry {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-6px) rotate(-8deg); }
+            75% { transform: translateX(6px) rotate(8deg); }
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            25% { transform: translateY(-18px) rotate(-12deg) scale(1.1); }
+            50% { transform: translateY(-5px) rotate(0deg) scale(1); }
+            75% { transform: translateY(-18px) rotate(12deg) scale(1.1); }
+        }
+
+        /* ============ BOTONES ============ */
+        .buttons-section {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s;
+            flex-wrap: wrap;
+        }
+
+        .buttons-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #e74c6f, #c0392b);
+            color: white;
+            box-shadow: 0 5px 25px rgba(231, 76, 111, 0.5);
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 35px rgba(231, 76, 111, 0.7);
+        }
+
+        .btn-yes::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.08);
+            color: #a08080;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            transition: all 0.3s ease, padding 0.3s ease, font-size 0.3s ease, opacity 0.3s ease;
+        }
+
+        .btn-no:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* ============ EXPLOSION / CELEBRACION ============ */
+        .celebration-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+            background: radial-gradient(ellipse at center, rgba(30, 5, 10, 0.97) 0%, rgba(10, 2, 5, 0.99) 100%);
+            padding: 30px;
+        }
+
+        .celebration-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .celebration-message {
+            text-align: center;
+            transform: scale(0);
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s;
+        }
+
+        .celebration-overlay.active .celebration-message {
+            transform: scale(1);
+        }
+
+        .celebration-message h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            color: #e74c6f;
+            margin-bottom: 15px;
+            text-shadow: 0 0 40px rgba(231, 76, 111, 0.5);
+        }
+
+        .celebration-message p {
+            font-size: 17px;
+            color: #e8c0c0;
+            line-height: 1.9;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+
+        .celebration-message .big-heart {
+            font-size: 90px;
+            display: block;
+            margin: 20px 0;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .celebration-character {
+            font-size: 90px;
+            margin-top: 20px;
+            animation: celebrate 0.6s ease-in-out infinite;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            top: -10px;
+            z-index: 201;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Fireworks */
+        .firework {
+            position: fixed;
+            pointer-events: none;
+            z-index: 202;
+        }
+
+        .firework-particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            animation: fireworkExplode 1.2s ease-out forwards;
+        }
+
+        @keyframes fireworkExplode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* ============ MUSICA INDICADOR ============ */
+        .music-toggle {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #e8a0a0;
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            opacity: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .music-toggle.visible { opacity: 1; }
+
+        .music-toggle:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.1);
+        }
+
+        .music-toggle.playing {
+            animation: musicPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 111, 0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(231, 76, 111, 0); }
+        }
+
+        /* ============ VIERNES 13 REFERENCIA ============ */
+        .friday13-ref {
+            position: fixed;
+            bottom: 20px; left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 16px;
+            border-radius: 20px;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .friday13-ref.visible { opacity: 1; }
+
+        .friday13-ref span {
+            font-size: 11px;
+            color: #a07070;
+            letter-spacing: 1px;
+        }
+
+        .friday13-ref .calendar-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #c0392b;
+            border-radius: 4px;
+            overflow: hidden;
+            width: 28px;
+            line-height: 1;
+        }
+
+        .calendar-icon .month {
+            background: #a02020;
+            width: 100%;
+            text-align: center;
+            font-size: 7px;
+            color: white;
+            padding: 2px 0;
+            font-weight: 600;
+        }
+
+        .calendar-icon .day {
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            padding: 2px 0;
+        }
+
+        /* ============ LUCIERNAGAS ============ */
+        .fireflies-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .firefly {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fffbe6 0%, #ffe066 40%, transparent 70%);
+            box-shadow: 0 0 12px 4px rgba(255, 224, 102, 0.6),
+                        0 0 25px 8px rgba(255, 200, 50, 0.3),
+                        0 0 40px 12px rgba(255, 180, 50, 0.1);
+            opacity: 0;
+            animation: fireflyGlow var(--glow-duration, 4s) ease-in-out infinite,
+                       fireflyMove var(--move-duration, 12s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes fireflyGlow {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            20% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+            80% { opacity: 1; transform: scale(1.1); }
+        }
+
+        @keyframes fireflyMove {
+            0% { translate: 0 0; }
+            25% { translate: var(--tx1, 30px) var(--ty1, -20px); }
+            50% { translate: var(--tx2, -15px) var(--ty2, 25px); }
+            75% { translate: var(--tx3, 20px) var(--ty3, -10px); }
+            100% { translate: 0 0; }
+        }
+
+        /* ============ ESTRELLAS / SPARKLES ============ */
+        .stars-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            color: #fff;
+            opacity: 0;
+            animation: starTwinkle var(--twinkle-duration, 3s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+            filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.8));
+            font-size: var(--star-size, 10px);
+        }
+
+        .star.warm {
+            color: #ffe4c9;
+            filter: drop-shadow(0 0 4px rgba(255, 200, 150, 0.6));
+        }
+
+        .star.pink {
+            color: #ffc0cb;
+            filter: drop-shadow(0 0 4px rgba(255, 150, 180, 0.6));
+        }
+
+        .star-dot {
+            position: absolute;
+            width: var(--dot-size, 2px);
+            height: var(--dot-size, 2px);
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: starTwinkle var(--twinkle-duration, 4s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+            box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            30% { opacity: 1; transform: scale(1.2); }
+            60% { opacity: 0.3; transform: scale(0.9); }
+            80% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        /* ============ VIERNES 13 IMAGEN ============ */
+        .friday13-image-corner {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            z-index: 55;
+            opacity: 0;
+            transition: opacity 0.8s ease 0.5s;
+            cursor: pointer;
+        }
+
+        .friday13-image-corner.visible { opacity: 1; }
+
+        .friday13-image-corner .image-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(231, 76, 111, 0.4);
+            box-shadow: 0 0 20px rgba(231, 76, 111, 0.2),
+                        0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .friday13-image-corner:hover .image-wrapper {
+            transform: scale(1.15);
+            border-color: rgba(231, 76, 111, 0.7);
+            box-shadow: 0 0 30px rgba(231, 76, 111, 0.4),
+                        0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .friday13-image-corner .image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .friday13-image-corner .image-caption {
+            text-align: center;
+            margin-top: 6px;
+            font-size: 9px;
+            color: #c08080;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        /* Tooltip al hover */
+        .friday13-image-corner .tooltip {
+            position: absolute;
+            bottom: 110%;
+            right: 0;
+            background: rgba(30, 15, 20, 0.95);
+            border: 1px solid rgba(231, 76, 111, 0.3);
+            color: #e8b0b0;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-family: 'Dancing Script', cursive;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(5px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .friday13-image-corner:hover .tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============ ENREDADERAS EXTRA (CENTRO) ============ */
+        .vine-center-left, .vine-center-right {
+            position: absolute;
+            width: 40px;
+            height: 280px;
+            z-index: 2;
+            opacity: 0;
+            animation: vineGrow 2.5s ease forwards;
+        }
+
+        .vine-center-left {
+            left: 5px;
+            top: 30%;
+            animation-delay: 1.5s;
+        }
+
+        .vine-center-right {
+            right: 5px;
+            top: 25%;
+            animation-delay: 1.8s;
+        }
+
+        .vine-center-left svg, .vine-center-right svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 420px) {
+            .letter-card {
+                max-width: 310px;
+                padding: 30px 22px;
+            }
+            .letter-card h2 { font-size: 24px; }
+            .letter-card p { font-size: 13px; }
+            .letter-card .question { font-size: 19px; }
+            .character { font-size: 65px; }
+            .celebration-message h1 { font-size: 36px; }
+            .celebration-message p { font-size: 14px; }
+            .btn { padding: 12px 32px; font-size: 15px; }
+            .friday13-ref { display: none; }
+            .friday13-image-corner .image-wrapper {
+                width: 65px;
+                height: 65px;
+            }
+            .friday13-image-corner .image-caption { font-size: 7px; }
+            .friday13-image-corner .tooltip { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ESTRELLAS DE FONDO -->
+    <div class="stars-container" id="starsContainer"></div>
+
+    <!-- LUCIERNAGAS -->
+    <div class="fireflies-container" id="firefliesContainer"></div>
+
+    <!-- PARTICULAS DE CORAZONES -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <!-- PANTALLA DE INICIO -->
+    <div class="start-screen" id="startScreen">
+
+        <!-- ENREDADERAS DECORATIVAS -->
+        <div class="vines-container">
+            <!-- Esquina superior izquierda -->
+            <div class="vine-corner vine-corner-tl">
+                <svg viewBox="0 0 140 140">
+                    <path class="vine-path" d="M0,0 Q30,20 25,50 T40,90 Q45,110 30,140" />
+                    <path class="vine-path-thin" d="M0,30 Q20,35 30,55 T25,80" />
+                    <path class="vine-path-thin" d="M20,0 Q35,25 50,40 T60,70" />
+                </svg>
+                <span class="vine-leaf" style="top: 35px; left: 18px; animation-delay: 1.2s;">🍃</span>
+                <span class="vine-leaf" style="top: 70px; left: 30px; animation-delay: 1.6s;">🌿</span>
+                <span class="vine-flower flower-pulse" style="top: 50px; left: 8px; animation-delay: 2s;">🌸</span>
+                <span class="vine-flower flower-pulse" style="top: 95px; left: 35px; animation-delay: 2.4s;">🥀</span>
+                <span class="vine-leaf" style="top: 110px; left: 22px; animation-delay: 1.9s;">🍃</span>
+            </div>
+
+            <!-- Esquina superior derecha -->
+            <div class="vine-corner vine-corner-tr">
+                <svg viewBox="0 0 140 140" style="transform: scaleX(-1);">
+                    <path class="vine-path" d="M0,0 Q30,20 25,50 T40,90 Q45,110 30,140" />
+                    <path class="vine-path-thin" d="M0,30 Q20,35 30,55 T25,80" />
+                    <path class="vine-path-thin" d="M20,0 Q35,25 50,40 T60,70" />
+                </svg>
+                <span class="vine-leaf" style="top: 30px; right: 20px; animation-delay: 1.4s;">🍃</span>
+                <span class="vine-leaf" style="top: 65px; right: 35px; animation-delay: 1.8s;">🌿</span>
+                <span class="vine-flower flower-pulse" style="top: 48px; right: 10px; animation-delay: 2.2s;">🌺</span>
+                <span class="vine-flower flower-pulse" style="top: 100px; right: 28px; animation-delay: 2.6s;">🌸</span>
+            </div>
+
+            <!-- Esquina inferior izquierda -->
+            <div class="vine-corner vine-corner-bl">
+                <svg viewBox="0 0 140 140" style="transform: scaleY(-1);">
+                    <path class="vine-path" d="M0,0 Q30,20 25,50 T40,90 Q45,110 30,140" />
+                    <path class="vine-path-thin" d="M0,30 Q20,35 30,55 T25,80" />
+                </svg>
+                <span class="vine-leaf" style="bottom: 40px; left: 20px; animation-delay: 1.5s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="bottom: 65px; left: 12px; animation-delay: 2.3s;">🌷</span>
+                <span class="vine-leaf" style="bottom: 90px; left: 30px; animation-delay: 1.7s;">🌿</span>
+            </div>
+
+            <!-- Esquina inferior derecha -->
+            <div class="vine-corner vine-corner-br">
+                <svg viewBox="0 0 140 140" style="transform: scale(-1, -1);">
+                    <path class="vine-path" d="M0,0 Q30,20 25,50 T40,90 Q45,110 30,140" />
+                    <path class="vine-path-thin" d="M0,30 Q20,35 30,55 T25,80" />
+                </svg>
+                <span class="vine-leaf" style="bottom: 35px; right: 22px; animation-delay: 1.6s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="bottom: 60px; right: 15px; animation-delay: 2.5s;">🌸</span>
+                <span class="vine-leaf" style="bottom: 85px; right: 32px; animation-delay: 1.8s;">🌿</span>
+            </div>
+
+            <!-- Enredadera lateral izquierda con frases -->
+            <div class="vine vine-left" style="animation-delay: 0.5s;">
+                <svg viewBox="0 0 60 600" preserveAspectRatio="none">
+                    <path class="vine-path" d="M30,0 Q45,50 25,100 T35,200 Q50,250 30,300 T25,400 Q40,450 30,500 T35,600" />
+                    <path class="vine-path-thin" d="M35,50 Q50,80 40,120" />
+                    <path class="vine-path-thin" d="M25,250 Q10,280 20,320" />
+                    <path class="vine-path-thin" d="M30,420 Q50,450 35,490" />
+                </svg>
+                <span class="vine-phrase left" style="top: 18%; animation-delay: 2.5s;">Te amo ♥</span>
+                <span class="vine-phrase left" style="top: 45%; animation-delay: 3s;">Mi vida eres tú</span>
+                <span class="vine-phrase left" style="top: 72%; animation-delay: 3.5s;">Siempre juntos</span>
+                <span class="vine-leaf" style="top: 12%; left: 15px; animation-delay: 1.5s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="top: 28%; left: 25px; animation-delay: 2.2s;">🌸</span>
+                <span class="vine-leaf" style="top: 38%; left: 10px; animation-delay: 1.8s;">🌿</span>
+                <span class="vine-flower flower-pulse" style="top: 55%; left: 20px; animation-delay: 2.7s;">🥀</span>
+                <span class="vine-leaf" style="top: 65%; left: 30px; animation-delay: 2s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="top: 82%; left: 15px; animation-delay: 3s;">🌺</span>
+                <span class="vine-leaf" style="top: 92%; left: 25px; animation-delay: 2.3s;">🌿</span>
+            </div>
+
+            <!-- Enredadera lateral derecha con frases -->
+            <div class="vine vine-right" style="animation-delay: 0.8s;">
+                <svg viewBox="0 0 60 600" preserveAspectRatio="none" style="transform: scaleX(-1);">
+                    <path class="vine-path" d="M30,0 Q45,50 25,100 T35,200 Q50,250 30,300 T25,400 Q40,450 30,500 T35,600" />
+                    <path class="vine-path-thin" d="M35,150 Q50,180 40,220" />
+                    <path class="vine-path-thin" d="M25,350 Q10,380 20,420" />
+                </svg>
+                <span class="vine-phrase right" style="top: 22%; animation-delay: 2.8s;">Eres mi todo</span>
+                <span class="vine-phrase right" style="top: 50%; animation-delay: 3.3s;">Mi corazón</span>
+                <span class="vine-phrase right" style="top: 78%; animation-delay: 3.8s;">Para siempre ♥</span>
+                <span class="vine-leaf" style="top: 10%; right: 15px; animation-delay: 1.7s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="top: 30%; right: 20px; animation-delay: 2.5s;">🌷</span>
+                <span class="vine-leaf" style="top: 42%; right: 10px; animation-delay: 2s;">🌿</span>
+                <span class="vine-flower flower-pulse" style="top: 58%; right: 28px; animation-delay: 2.8s;">🌸</span>
+                <span class="vine-leaf" style="top: 70%; right: 12px; animation-delay: 2.2s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="top: 88%; right: 18px; animation-delay: 3.2s;">🌺</span>
+            </div>
+
+            <!-- Enredadera extra centro-izquierda -->
+            <div class="vine-center-left">
+                <svg viewBox="0 0 40 280" preserveAspectRatio="none">
+                    <path class="vine-path" d="M5,0 Q20,30 15,60 T20,120 Q25,160 10,200 T15,280" />
+                    <path class="vine-path-thin" d="M10,40 Q25,55 18,80" />
+                    <path class="vine-path-thin" d="M15,170 Q30,185 20,210" />
+                </svg>
+                <span class="vine-leaf" style="top: 15%; left: 8px; animation-delay: 2.5s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="top: 35%; left: 15px; animation-delay: 3s;">🌼</span>
+                <span class="vine-leaf" style="top: 55%; left: 5px; animation-delay: 2.8s;">🌿</span>
+                <span class="vine-flower flower-pulse" style="top: 75%; left: 18px; animation-delay: 3.3s;">🌸</span>
+                <span class="vine-leaf" style="top: 90%; left: 10px; animation-delay: 3.1s;">🍃</span>
+            </div>
+
+            <!-- Enredadera extra centro-derecha -->
+            <div class="vine-center-right">
+                <svg viewBox="0 0 40 280" preserveAspectRatio="none" style="transform: scaleX(-1);">
+                    <path class="vine-path" d="M5,0 Q20,30 15,60 T20,120 Q25,160 10,200 T15,280" />
+                    <path class="vine-path-thin" d="M10,90 Q25,105 18,130" />
+                    <path class="vine-path-thin" d="M15,220 Q30,235 20,260" />
+                </svg>
+                <span class="vine-leaf" style="top: 10%; right: 8px; animation-delay: 2.7s;">🍃</span>
+                <span class="vine-flower flower-pulse" style="top: 30%; right: 12px; animation-delay: 3.2s;">🌺</span>
+                <span class="vine-leaf" style="top: 50%; right: 6px; animation-delay: 2.9s;">🌿</span>
+                <span class="vine-flower flower-pulse" style="top: 70%; right: 16px; animation-delay: 3.5s;">💮</span>
+                <span class="vine-leaf" style="top: 88%; right: 10px; animation-delay: 3s;">🍃</span>
+            </div>
+        </div>
+
+        <!-- INTRO CON IMAGEN -->
+        <div class="intro-content">
+            <div class="intro-image-wrapper">
+                <img src="viernes13.jpg" alt="Viernes 13" />
+            </div>
+            <div class="start-icon">💌</div>
+            <div class="start-text">Tienes un mensaje especial...</div>
+            <div class="start-subtext">TOCA PARA ABRIR</div>
+        </div>
+
+        <!-- NOTAS CON LETRA — pantalla de inicio -->
+        <div class="song-note note-start-1">Yo sé que te he dicho mil veces</div>
+        <div class="song-note note-start-2">Que nadie te va a querer como yo lo voy a hacer</div>
+        <div class="song-note note-start-3">Que tú pones buena suerte en mi viernes 13 🖤</div>
+        <div class="song-note note-start-4">Que tengo tu nombre tatuado en mi piel</div>
+        <div class="song-note note-start-5">Que ya te extraño, aunque te haya visto ayer</div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="container" id="mainContainer">
+
+        <!-- SOBRE CERRADO -->
+        <div class="envelope-closed" id="envelopeClosed">
+            <div class="envelope-back">
+                <div class="envelope-flap"></div>
+                <div class="envelope-heart-icon">💝</div>
+                <div class="envelope-tap-label">Toca para abrir ✨</div>
+            </div>
+        </div>
+
+        <!-- CARTA DESPLEGADA (oculta al inicio) -->
+        <div class="letter-card" id="letterCard">
+            <div class="letter-decoration">♥ · ♥ · ♥ · ♥ · ♥</div>
+            <h2>Laura ୨୧⋆ ˚｡⋆</h2>
+            <p>
+                Hoy es Viernes 13... el mismo día especial
+                en el que nos vimos por primera vez.
+                Desde ese momento, mi vida cambió para siempre.
+            </p>
+            <p>
+                Cada segundo a tu lado es un regalo,
+                y no quiero pasar este San Valentín
+                sin hacerte una pregunta muy importante...
+            </p>
+            <p class="question">¿Quieres ser mi San Valentín? 🌹</p>
+            <div class="date-badge">📅 Viernes 13 · Feb 2026</div>
+        </div>
+
+        <!-- PERSONAJE -->
+        <div class="character-section" id="characterSection">
+            <div class="character-speech" id="characterSpeech">Estoy nervioso... 🥺 ¿Qué dirá?</div>
+            <div class="character" id="character">🧸</div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="buttons-section" id="buttonsSection">
+            <button class="btn btn-yes" id="btnYes">💖 ¡Sí!</button>
+            <button class="btn btn-no" id="btnNo">No 😢</button>
+        </div>
+    </div>
+
+    <!-- NOTAS CON LETRA — página principal (fixed, siempre visibles) -->
+    <div class="song-notes-container" id="songNotesMain" style="opacity: 0; transition: opacity 1s ease;">
+        <div class="song-note dark note-main-1">Yo sé que te he dicho mil veces</div>
+        <div class="song-note dark note-main-2">Que nadie te va a querer como yo lo voy a hacer</div>
+        <div class="song-note dark note-main-3">Que tú pones buena suerte en mi viernes 13 🖤</div>
+        <div class="song-note dark note-main-4">Que tengo tu nombre tatuado en mi piel</div>
+        <div class="song-note dark note-main-5">Que ya te extraño, aunque te haya visto ayer</div>
+    </div>
+
+    <!-- CELEBRACIÓN -->
+    <div class="celebration-overlay" id="celebration">
+        <div class="celebration-message">
+            <span class="big-heart">💗</span>
+            <h1>¡Sabía que dirías que sí!</h1>
+            <p>
+                No quería dejar pasar la fecha ni la oportunidad de dedicarte estas palabras y recordarte ese día tan especial. Siempre me acuerdo del concierto de Cepeda con las estrellas de fondo; la primera vez que te vi estabas tan hermosa que se me quedó grabado.
+Te escribo esto para darte ánimos y decirte lo especial que eres. Te extraño mucho, nuestras cosas random y todas las aventuras locas que hemos tenido. No podía dejar pasar el día sin estos detalles para demostrarte lo que significas para mí; te pienso mucho y esto lo hago con mucho cariño 🌹✨
+            </p>
+            <div class="celebration-character">🧸</div>
+        </div>
+    </div>
+
+    <!-- REFERENCIA VIERNES 13 -->
+    <div class="friday13-ref" id="friday13Ref">
+        <div class="calendar-icon">
+            <div class="month">FEB</div>
+            <div class="day">13</div>
+        </div>
+        <span>VIERNES 13 · NUESTRO DÍA</span>
+    </div>
+
+    <!-- IMAGEN VIERNES 13 EN ESQUINA -->
+    <div class="friday13-image-corner" id="friday13Image">
+        <div class="tooltip">💀 El día que nos conocimos ♥</div>
+        <div class="image-wrapper">
+            <img src="viernes13.jpg" alt="Viernes 13 - El día que nos conocimos" />
+        </div>
+        <div class="image-caption">Viernes 13 ♥</div>
+    </div>
+
+    <!-- BOTON DE MUSICA -->
+    <button class="music-toggle" id="musicToggle">🎵</button>
+
+    <!-- AUDIO MP3 LOCAL -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="viernes13.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ============ VARIABLES ============
+        let noClickCount = 0;
+        let envelopeOpened = false;
+        let musicPlaying = false;
+        const bgMusic = document.getElementById('bgMusic');
+
+        const speeches = {
+            waiting: [
+                "Estoy nervioso... 🥺 ¿Qué dirá?",
+                "Por favor di que sí... 🙏",
+                "Mi corazón late muy fuerte... 💓",
+                "Estoy temblando... 🥹",
+                "¡Diiiii que síííí! 🤞"
+            ],
+            worried: [
+                "¡No no no! 😰 ¡Piénsalo mejor!",
+                "¡¿En serio?! 😱 ¡Dale a Sí!",
+                "¡Me voy a desmayar! 😵",
+                "¡Nooo! ¡Te lo pido por favor! 🥺",
+                "¡Se me rompe el corazón! 💔",
+                "¡Última oportunidad! 😭",
+                "¡Ya casi no veo el botón! 👀"
+            ],
+            happy: "¡¡¡SÍÍÍÍ!!! 🎉🥳💕"
+        };
+
+        // ============ MUSICA MP3 ============
+        function playMusic() {
+            bgMusic.play().then(() => {
+                musicPlaying = true;
+                document.getElementById('musicToggle').classList.add('playing');
+                document.getElementById('musicToggle').textContent = '🎵';
+            }).catch(() => {
+                musicPlaying = false;
+            });
+        }
+
+        function pauseMusic() {
+            bgMusic.pause();
+            musicPlaying = false;
+            document.getElementById('musicToggle').classList.remove('playing');
+            document.getElementById('musicToggle').textContent = '🔇';
+        }
+
+        // Reproducir música apenas el usuario toque la pantalla por primera vez
+        // (los navegadores requieren interacción del usuario para reproducir audio)
+        function startMusicOnInteraction() {
+            playMusic();
+            document.removeEventListener('click', startMusicOnInteraction);
+            document.removeEventListener('touchstart', startMusicOnInteraction);
+        }
+        document.addEventListener('click', startMusicOnInteraction);
+        document.addEventListener('touchstart', startMusicOnInteraction);
+
+        // ============ CORAZONES FLOTANTES ============
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            const hearts = ['💕', '💗', '💖', '✨', '🌸', '💝', '♥️', '🩷'];
+
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-particle';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 8 + 6) + 's';
+                heart.style.animationDelay = (Math.random() * 10) + 's';
+                heart.style.fontSize = (Math.random() * 15 + 12) + 'px';
+                container.appendChild(heart);
+            }
+        }
+
+        // ============ PANTALLA DE INICIO ============
+        document.getElementById('startScreen').addEventListener('click', function() {
+            this.classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('mainContainer').classList.add('visible');
+                document.getElementById('friday13Ref').classList.add('visible');
+                document.getElementById('friday13Image').classList.add('visible');
+                document.getElementById('musicToggle').classList.add('visible');
+                document.getElementById('songNotesMain').style.opacity = '1';
+            }, 400);
+        });
+
+        // ============ SOBRE → CARTA ============
+        document.getElementById('envelopeClosed').addEventListener('click', function() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+
+            // Animar sobre abriéndose
+            this.classList.add('opening');
+
+            setTimeout(() => {
+                // Ocultar sobre
+                this.classList.add('opened');
+
+                // Mostrar carta
+                setTimeout(() => {
+                    document.getElementById('letterCard').classList.add('visible');
+                }, 100);
+
+                // Mostrar muñeco
+                setTimeout(() => {
+                    document.getElementById('characterSection').classList.add('visible');
+                }, 600);
+
+                // Mostrar botones
+                setTimeout(() => {
+                    document.getElementById('buttonsSection').classList.add('visible');
+                }, 1000);
+            }, 600);
+        });
+
+        // ============ BOTON SÍ ============
+        document.getElementById('btnYes').addEventListener('click', function() {
+            triggerCelebration();
+        });
+
+        // ============ BOTON NO ============
+        document.getElementById('btnNo').addEventListener('click', function() {
+            noClickCount++;
+
+            const character = document.getElementById('character');
+            const speech = document.getElementById('characterSpeech');
+            const btnNo = this;
+            const btnYes = document.getElementById('btnYes');
+
+            // Muñeco se preocupa
+            character.classList.add('worried');
+            character.textContent = ['😰', '😱', '😵', '🥺', '😭', '😢', '💀'][Math.min(noClickCount - 1, 6)];
+
+            // Cambiar texto
+            speech.textContent = speeches.worried[Math.min(noClickCount - 1, speeches.worried.length - 1)];
+
+            // Hacer el botón NO más pequeño
+            const currentSize = parseFloat(window.getComputedStyle(btnNo).fontSize);
+            const currentPaddingV = parseFloat(window.getComputedStyle(btnNo).paddingTop);
+            const currentPaddingH = parseFloat(window.getComputedStyle(btnNo).paddingLeft);
+
+            btnNo.style.fontSize = Math.max(currentSize * 0.68, 3) + 'px';
+            btnNo.style.padding = Math.max(currentPaddingV * 0.68, 2) + 'px ' + Math.max(currentPaddingH * 0.68, 4) + 'px';
+
+            // Hacer el SÍ más grande
+            const yesScale = 1 + (noClickCount * 0.12);
+            btnYes.style.transform = 'scale(' + Math.min(yesScale, 1.8) + ')';
+
+            // Después de muchos clicks, desaparece el no
+            if (noClickCount >= 7) {
+                btnNo.style.opacity = '0';
+                btnNo.style.pointerEvents = 'none';
+                speech.textContent = "¡El No ya no es una opción! 😤💕";
+                character.textContent = '😤';
+            }
+
+            setTimeout(() => {
+                if (noClickCount < 7) {
+                    character.classList.remove('worried');
+                }
+            }, 2000);
+        });
+
+        // ============ HOVER sobre NO ============
+        document.getElementById('btnNo').addEventListener('mouseenter', function() {
+            const character = document.getElementById('character');
+            const speech = document.getElementById('characterSpeech');
+
+            if (!character.classList.contains('happy')) {
+                character.classList.add('worried');
+                character.textContent = '😟';
+                speech.textContent = "¡No vayas ahí! 😰";
+            }
+        });
+
+        document.getElementById('btnNo').addEventListener('mouseleave', function() {
+            const character = document.getElementById('character');
+            const speech = document.getElementById('characterSpeech');
+
+            if (!character.classList.contains('happy') && noClickCount === 0) {
+                character.classList.remove('worried');
+                character.textContent = '🧸';
+                speech.textContent = speeches.waiting[Math.floor(Math.random() * speeches.waiting.length)];
+            }
+        });
+
+        // Touch para móvil
+        document.getElementById('btnNo').addEventListener('touchstart', function() {
+            const character = document.getElementById('character');
+            if (!character.classList.contains('happy')) {
+                character.classList.add('worried');
+                character.textContent = '😟';
+            }
+        });
+
+        // ============ CELEBRACIÓN ============
+        function triggerCelebration() {
+            const character = document.getElementById('character');
+            const speech = document.getElementById('characterSpeech');
+
+            character.classList.remove('worried');
+            character.classList.add('happy');
+            character.textContent = '🥳';
+            speech.textContent = speeches.happy;
+
+            setTimeout(() => {
+                document.getElementById('celebration').classList.add('active');
+                createConfetti();
+                createFireworks();
+
+                const confettiInterval = setInterval(createConfetti, 2500);
+                const fireworksInterval = setInterval(createFireworks, 1800);
+
+                setTimeout(() => {
+                    clearInterval(confettiInterval);
+                    clearInterval(fireworksInterval);
+                }, 15000);
+            }, 600);
+        }
+
+        // ============ CONFETTI ============
+        function createConfetti() {
+            const colors = ['#e74c6f', '#f1c40f', '#e74c3c', '#9b59b6', '#3498db', '#2ecc71', '#ff69b4', '#ffd700'];
+            const shapes = ['❤️', '💕', '✨', '🌟', '💖', '🩷', '🎉', '🌸'];
+
+            for (let i = 0; i < 40; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+
+                if (Math.random() > 0.5) {
+                    confetti.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                    confetti.style.fontSize = (Math.random() * 18 + 10) + 'px';
+                } else {
+                    confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                }
+
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 6000);
+            }
+        }
+
+        // ============ FUEGOS ARTIFICIALES ============
+        function createFireworks() {
+            for (let f = 0; f < 3; f++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+
+                    firework.style.left = Math.random() * window.innerWidth + 'px';
+                    firework.style.top = Math.random() * (window.innerHeight * 0.5) + 'px';
+
+                    const colors = ['#e74c6f', '#f1c40f', '#ff69b4', '#ffd700', '#ff6b6b', '#c084fc'];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+
+                    for (let i = 0; i < 24; i++) {
+                        const particle = document.createElement('div');
+                        particle.className = 'firework-particle';
+                        particle.style.background = color;
+                        particle.style.boxShadow = '0 0 8px ' + color;
+
+                        const angle = (i / 24) * Math.PI * 2;
+                        const distance = Math.random() * 90 + 40;
+                        particle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                        particle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+
+                        firework.appendChild(particle);
+                    }
+
+                    document.body.appendChild(firework);
+                    setTimeout(() => firework.remove(), 1400);
+                }, f * 500);
+            }
+        }
+
+        // ============ TOGGLE MUSICA ============
+        document.getElementById('musicToggle').addEventListener('click', function() {
+            if (musicPlaying) {
+                pauseMusic();
+            } else {
+                playMusic();
+            }
+        });
+
+        // ============ SPEECH ALEATORIO ============
+        setInterval(() => {
+            const character = document.getElementById('character');
+            const speech = document.getElementById('characterSpeech');
+
+            if (!character.classList.contains('happy') && !character.classList.contains('worried') && noClickCount === 0) {
+                speech.textContent = speeches.waiting[Math.floor(Math.random() * speeches.waiting.length)];
+            }
+        }, 3000);
+
+        // ============ LUCIERNAGAS ============
+        function createFireflies() {
+            const container = document.getElementById('firefliesContainer');
+            const count = 30;
+
+            for (let i = 0; i < count; i++) {
+                const firefly = document.createElement('div');
+                firefly.className = 'firefly';
+
+                // Posición aleatoria
+                firefly.style.left = Math.random() * 100 + '%';
+                firefly.style.top = Math.random() * 100 + '%';
+
+                // Variaciones de movimiento únicas
+                const tx1 = (Math.random() - 0.5) * 80;
+                const ty1 = (Math.random() - 0.5) * 60;
+                const tx2 = (Math.random() - 0.5) * 70;
+                const ty2 = (Math.random() - 0.5) * 50;
+                const tx3 = (Math.random() - 0.5) * 90;
+                const ty3 = (Math.random() - 0.5) * 70;
+
+                firefly.style.setProperty('--tx1', tx1 + 'px');
+                firefly.style.setProperty('--ty1', ty1 + 'px');
+                firefly.style.setProperty('--tx2', tx2 + 'px');
+                firefly.style.setProperty('--ty2', ty2 + 'px');
+                firefly.style.setProperty('--tx3', tx3 + 'px');
+                firefly.style.setProperty('--ty3', ty3 + 'px');
+
+                // Tiempos aleatorios
+                firefly.style.setProperty('--glow-duration', (Math.random() * 3 + 3) + 's');
+                firefly.style.setProperty('--move-duration', (Math.random() * 10 + 8) + 's');
+                firefly.style.setProperty('--delay', (Math.random() * 8) + 's');
+
+                // Algunos más grandes
+                if (Math.random() > 0.7) {
+                    firefly.style.width = '8px';
+                    firefly.style.height = '8px';
+                    firefly.style.boxShadow = '0 0 15px 6px rgba(255, 224, 102, 0.7), 0 0 30px 10px rgba(255, 200, 50, 0.35), 0 0 50px 15px rgba(255, 180, 50, 0.12)';
+                }
+
+                container.appendChild(firefly);
+            }
+        }
+
+        // ============ ESTRELLAS / SPARKLES ============
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            const starChars = ['✦', '✧', '⋆', '✶', '✴', '✵', '⊹', '✸'];
+
+            // Estrellas emoji
+            for (let i = 0; i < 40; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+
+                // Variantes de color
+                const colorRoll = Math.random();
+                if (colorRoll > 0.7) star.classList.add('warm');
+                else if (colorRoll > 0.5) star.classList.add('pink');
+
+                star.textContent = starChars[Math.floor(Math.random() * starChars.length)];
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--star-size', (Math.random() * 10 + 6) + 'px');
+                star.style.setProperty('--twinkle-duration', (Math.random() * 4 + 2) + 's');
+                star.style.setProperty('--delay', (Math.random() * 6) + 's');
+
+                container.appendChild(star);
+            }
+
+            // Puntos brillantes (estrellas pequeñas como cielo nocturno)
+            for (let i = 0; i < 60; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'star-dot';
+                dot.style.left = Math.random() * 100 + '%';
+                dot.style.top = Math.random() * 100 + '%';
+                dot.style.setProperty('--dot-size', (Math.random() * 2 + 1) + 'px');
+                dot.style.setProperty('--twinkle-duration', (Math.random() * 5 + 3) + 's');
+                dot.style.setProperty('--delay', (Math.random() * 8) + 's');
+
+                container.appendChild(dot);
+            }
+        }
+
+        // ============ INICIALIZAR ============
+        createFloatingHearts();
+        createFireflies();
+        createStars();
+    </script>
+</body>
+</html>
